@@ -1,0 +1,66 @@
+# =========================
+# Visual Studio 基本忽略檔
+# =========================
+
+# 使用者特定檔案
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# Visual Studio 快取/暫存
+.vs/
+*.vscode/
+
+# 建置輸出
+bin/
+obj/
+[Bb]uild/
+[Bb]uilds/
+
+# 自動產生檔
+*.log
+*.tlog
+*.cache
+*.pdb
+*.tmp
+*.vsidx
+*.ilk
+
+# 測試結果
+[Tt]est[Rr]esult*/
+*.VisualState.xml
+*.coverage
+*.coveragexml
+
+# NuGet
+*.nupkg
+*.snupkg
+packages/
+*.nuget.props
+*.nuget.targets
+
+# Publish 輸出
+publish/
+out/
+AppPackages/
+BundleArtifacts/
+Package.StoreAssociation.xml
+_Dependencies/
+
+# 其他 IDE/工具
+*.dbmdl
+*.bak
+*.Backup
+*.swp
+*.sln.iml
+
+# 使用者設定檔
+*.DotSettings.user
+
+# =========================
+# 你自己的專案需求可再增加
+# 例如：排除 Excel 測試報表
+*.xlsx
+*.xls
+*.csv
