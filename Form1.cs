@@ -669,15 +669,15 @@ namespace Prod_History
         
         // ────────────── 上傳（cells + 四張 items_*） ──────────────
         private async Task UploadPendingItemsToApiAsync()
-        {
-            AppendConsole($"{NowStamp()} [上傳] 資料上傳中...");
+        {            
             var rows = GetPendingRows();
+            int total = rows.Count;
             if (rows.Count == 0)
             {
                 SetStatus("無待上傳資料。");
                 return;
             }
-
+            AppendConsole($"{NowStamp()} [上傳] 資料上傳中，共 {total} 筆待上傳…");
             // 開始進度條（只顯示進度，不逐筆列印）
             BeginProgress(rows.Count, "上傳資料");
 
