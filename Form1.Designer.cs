@@ -175,7 +175,7 @@
             this.Controls.Add(this.txtItem);
             this.Icon = ((System.Drawing.Icon)(resources.GetObject("$this.Icon")));
             this.Name = "Form1";
-            this.Text = "Product History V1.02";
+            this.Text = "Product History V1.03";
             this.Load += new System.EventHandler(this.Form1_Load);
             this.ResumeLayout(false);
             this.PerformLayout();
