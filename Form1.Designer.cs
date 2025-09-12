@@ -40,6 +40,7 @@
             this.btnClear = new System.Windows.Forms.Button();
             this.txtNumber = new System.Windows.Forms.TextBox();
             this.label3 = new System.Windows.Forms.Label();
+            this.progressBar = new System.Windows.Forms.ProgressBar();
             this.SuspendLayout();
             // 
             // txtItem
@@ -74,15 +75,15 @@
             this.btnImport.Font = new System.Drawing.Font("微軟正黑體", 14.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(136)));
             this.btnImport.Location = new System.Drawing.Point(12, 12);
             this.btnImport.Name = "btnImport";
-            this.btnImport.Size = new System.Drawing.Size(90, 38);
+            this.btnImport.Size = new System.Drawing.Size(105, 38);
             this.btnImport.TabIndex = 4;
-            this.btnImport.Text = "匯入csv";
+            this.btnImport.Text = "匯入資料";
             this.btnImport.UseVisualStyleBackColor = true;
             // 
             // btnUpload
             // 
             this.btnUpload.Font = new System.Drawing.Font("微軟正黑體", 14.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(136)));
-            this.btnUpload.Location = new System.Drawing.Point(108, 12);
+            this.btnUpload.Location = new System.Drawing.Point(123, 12);
             this.btnUpload.Name = "btnUpload";
             this.btnUpload.Size = new System.Drawing.Size(90, 38);
             this.btnUpload.TabIndex = 6;
@@ -115,13 +116,13 @@
             this.txtConsole.Name = "txtConsole";
             this.txtConsole.ReadOnly = true;
             this.txtConsole.ScrollBars = System.Windows.Forms.ScrollBars.Vertical;
-            this.txtConsole.Size = new System.Drawing.Size(775, 404);
+            this.txtConsole.Size = new System.Drawing.Size(775, 403);
             this.txtConsole.TabIndex = 9;
             // 
             // btnClear
             // 
             this.btnClear.Font = new System.Drawing.Font("微軟正黑體", 14.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(136)));
-            this.btnClear.Location = new System.Drawing.Point(204, 12);
+            this.btnClear.Location = new System.Drawing.Point(219, 12);
             this.btnClear.Name = "btnClear";
             this.btnClear.Size = new System.Drawing.Size(90, 38);
             this.btnClear.TabIndex = 10;
@@ -146,11 +147,21 @@
             this.label3.TabIndex = 13;
             this.label3.Text = "掃碼數量";
             // 
+            // progressBar
+            // 
+            this.progressBar.Location = new System.Drawing.Point(12, 656);
+            this.progressBar.Name = "progressBar";
+            this.progressBar.Size = new System.Drawing.Size(775, 18);
+            this.progressBar.Style = System.Windows.Forms.ProgressBarStyle.Continuous;
+            this.progressBar.TabIndex = 14;
+            this.progressBar.Visible = false;
+            // 
             // Form1
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 12F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.ClientSize = new System.Drawing.Size(793, 677);
+            this.Controls.Add(this.progressBar);
             this.Controls.Add(this.label3);
             this.Controls.Add(this.txtNumber);
             this.Controls.Add(this.btnClear);
@@ -164,7 +175,7 @@
             this.Controls.Add(this.txtItem);
             this.Icon = ((System.Drawing.Icon)(resources.GetObject("$this.Icon")));
             this.Name = "Form1";
-            this.Text = "生產履歷物料建檔 V0.11";
+            this.Text = "Product History V1.0";
             this.Load += new System.EventHandler(this.Form1_Load);
             this.ResumeLayout(false);
             this.PerformLayout();
@@ -184,6 +195,7 @@
         private System.Windows.Forms.Button btnClear;
         private System.Windows.Forms.TextBox txtNumber;
         private System.Windows.Forms.Label label3;
+        private System.Windows.Forms.ProgressBar progressBar;
     }
 }
 
