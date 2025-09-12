@@ -666,59 +666,101 @@ namespace Prod_History
             return -1;
         }
 
-
+        
         // ────────────── 上傳（cells + 四張 items_*） ──────────────
         private async Task UploadPendingItemsToApiAsync()
         {
+            AppendConsole($"{NowStamp()} [上傳] 資料上傳中...");
             var rows = GetPendingRows();
-            if (rows.Count == 0) { SetStatus("無待上傳資料。"); return; }
-
-            int ok = 0, fail = 0;
-
-            foreach (var r in rows)
+            if (rows.Count == 0)
             {
-                if (!UploadUrlMap.TryGetValue(r.Table, out string url) || string.IsNullOrEmpty(url))
-                { fail++; AppendConsole($"{NowStamp()} [上傳NG] 無對應端點：{r.Table} #{r.Id} ({r.BoxSn}/{r.ItemSn})"); continue; }
-
-                try
-                {
-                    object payload;
-                    bool treat409AsOk = false;
-
-                    switch (r.Table)
-                    {
-                        case "cells": // sn + 全字串；OCV 2位、Ri 4位；409 視同成功
-                            payload = new
-                            {
-                                sn = r.ItemSn,
-                                mah = string.IsNullOrWhiteSpace(r.Mah) ? "0" : r.Mah.Trim(),
-                                ocv = ToOcvString(r.Ocv),
-                                ri = ToRiString(r.Ri),
-                                boxsn = string.IsNullOrWhiteSpace(r.BoxSn) ? "0" : r.BoxSn,
-                                palletsn = string.IsNullOrWhiteSpace(r.PalletSn) ? "0" : r.PalletSn
-                            };
-                            treat409AsOk = true;
-                            AppendConsole($"{NowStamp()} [cells送出] {JsonConvert.SerializeObject(payload)}");
-                            break;
-
-                        default:
-                            payload = new { ts = r.Ts, boxsn = r.BoxSn, itemsn = r.ItemSn };
-                            break;
-                    }
-
-                    var okThis = await PostJsonAndMarkAsync(url, payload, r.Table, r.Id, r.BoxSn, r.ItemSn, treat409AsOk);
-                    if (okThis) ok++; else fail++;
-                }
-                catch (Exception ex)
-                {
-                    fail++;
-                    AppendConsole($"{NowStamp()} [上傳例外] {r.Table}#{r.Id} ({r.BoxSn}/{r.ItemSn}) {ex.Message}");
-                }
+                SetStatus("無待上傳資料。");
+                return;
             }
 
-            SetStatus($"上傳完成：成功 {ok} 筆，失敗 {fail} 筆。");
-            AppendConsole($"{NowStamp()} [上傳完成] 成功 {ok} / 失敗 {fail}");
+            // 開始進度條（只顯示進度，不逐筆列印）
+            BeginProgress(rows.Count, "上傳資料");
+
+            int ok = 0, dup = 0, fail = 0;
+
+            try
+            {
+                foreach (var r in rows)
+                {
+                    // 取得端點
+                    if (!UploadUrlMap.TryGetValue(r.Table, out string url) || string.IsNullOrWhiteSpace(url))
+                    {
+                        fail++;
+                        StepProgress();
+                        continue;
+                    }
+
+                    // 組 payload
+                    object payload;
+                    if (r.Table == "cells")
+                    {
+                        payload = new
+                        {
+                            sn = r.ItemSn,
+                            mah = string.IsNullOrWhiteSpace(r.Mah) ? "0" : r.Mah.Trim(),
+                            ocv = ToOcvString(r.Ocv),
+                            ri = ToRiString(r.Ri),
+                            boxsn = string.IsNullOrWhiteSpace(r.BoxSn) ? "0" : r.BoxSn,
+                            palletsn = string.IsNullOrWhiteSpace(r.PalletSn) ? "0" : r.PalletSn
+                        };
+                    }
+                    else
+                    {
+                        payload = new { ts = r.Ts, boxsn = r.BoxSn, itemsn = r.ItemSn };
+                    }
+
+                    // 送出
+                    try
+                    {
+                        string json = Newtonsoft.Json.JsonConvert.SerializeObject(payload);
+                        using (var content = new StringContent(json, Encoding.UTF8, "application/json"))
+                        {
+                            var resp = await http.PostAsync(url, content).ConfigureAwait(false);
+
+                            if ((int)resp.StatusCode >= 200 && (int)resp.StatusCode < 300)
+                            {
+                                // 成功
+                                MarkItemUploaded(r.Table, r.Id);
+                                ok++;
+                            }
+                            else if ((int)resp.StatusCode == 409)
+                            {
+                                // 重覆資料：一律視為非錯誤，並標記 uploaded，避免反覆上傳
+                                MarkItemUploaded(r.Table, r.Id);
+                                dup++;
+                            }
+                            else
+                            {
+                                // 其他狀態碼 → 失敗
+                                fail++;
+                            }
+                        }
+                    }
+                    catch
+                    {
+                        // 通訊或序列化等例外 → 失敗
+                        fail++;
+                    }
+                    finally
+                    {
+                        StepProgress();
+                    }
+                }
+            }
+            finally
+            {
+                EndProgress();
+            }
+
+            // 結果只顯示總結
+            SetStatus($"上傳完成：成功 {ok} / 重覆 {dup} / 失敗 {fail}");
         }
+
 
         private async Task<bool> PostJsonAndMarkAsync(string url, object payload, string table, long id, string box, string item, bool treat409AsOk)
         {
@@ -732,7 +774,8 @@ namespace Prod_History
                 if (resp.IsSuccessStatusCode || (treat409AsOk && (int)resp.StatusCode == 409))
                 {
                     if ((int)resp.StatusCode == 409)
-                        AppendConsole($"{NowStamp()} [已存在/視同成功] {table}#{id} ({box}/{item}) {body}");
+                        //AppendConsole($"{NowStamp()} [檔案已存在] {table}#{id} ({box}/{item}) {body}");
+                        AppendConsole($"{NowStamp()} [檔案已存在]");
                     MarkItemUploaded(table, id);
                     return true;
                 }
@@ -1272,7 +1315,7 @@ CREATE UNIQUE INDEX IF NOT EXISTS ux_cells_code ON cells(code);
                     {
                         progressBar.Value++;
                         // 每 N 筆資料讓 UI 重繪
-                        if ((progressBar.Value % 1000) == 0 || progressBar.Value == progressBar.Maximum)
+                        if ((progressBar.Value % 200) == 0 || progressBar.Value == progressBar.Maximum)
                             progressBar.Refresh();
                     }
                 }
